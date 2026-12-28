@@ -126,6 +126,17 @@ export const enData = {
   ],
   projects: [
     {
+      id: 0,
+      title: 'KenyakuOCR v2',
+      description: 'Next-gen Rust & Tauri 2 rewrite of Kenyaku OCR. Renders real-time click-through furigana directly over live Japanese games using 3 native ONNX OCR models, a sub-millisecond pixel-change gate, Lindera UniDic context readings, and a floating widget.',
+      technologies: ['Tauri 2', 'Rust', 'React 19', 'TypeScript', 'ONNX Runtime', 'Lindera (UniDic)', 'SQLite', 'Win32 API'],
+      image: '/img/project_img/KenyakuOCR_v2.jpg',
+      github: '#',
+      live: '#',
+      category: 'desktop_ai',
+      status: 'in_progress',
+    },
+    {
       id: 1,
       title: 'Sobat Dimsum',
       description: 'Inventory management specifically for Sobat Dimsum. (Collague Task)',

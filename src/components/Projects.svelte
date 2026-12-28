@@ -18,9 +18,14 @@
     activeData.socialLinks.find((s) => s.icon === 'github')?.url ?? 'https://github.com/VxyX';
 
   const CATEGORY_LABELS: Record<string, Record<string, string>> = {
-    web:     { en: 'Web Application', id: 'Aplikasi Web', jp: 'Webアプリ' },
-    desktop: { en: 'Desktop · Thesis', id: 'Desktop · Skripsi', jp: 'デスクトップ · 卒業論文' },
-    game:    { en: '3D Game · Unity', id: 'Game 3D · Unity', jp: '3Dゲーム · Unity' },
+    desktop_ai: { en: 'Desktop · Real-Time OCR', id: 'Desktop · OCR Real-Time', jp: 'デスクトップ · リアルタイムOCR' },
+    web:        { en: 'Web Application', id: 'Aplikasi Web', jp: 'Webアプリ' },
+    desktop:    { en: 'Desktop · Thesis', id: 'Desktop · Skripsi', jp: 'デスクトップ · 卒業論文' },
+    game:       { en: '3D Game · Unity', id: 'Game 3D · Unity', jp: '3Dゲーム · Unity' },
+  };
+
+  const STATUS_LABELS: Record<string, Record<string, string>> = {
+    in_progress: { en: 'In Progress', id: 'Dalam Pengembangan', jp: '開発中' },
   };
 
   function getCategoryLabel(cat: string): string {
@@ -176,12 +181,24 @@
             {padIndex(activeIndex)}
           </div>
 
-          <div
-            class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase mb-3 border"
-            style="background: rgba(144, 39, 241, 0.14); border-color: rgba(212, 72, 247, 0.32); color: var(--theme-pink-l);"
-          >
-            <span class="w-1.5 h-1.5 rounded-full" style="background: var(--theme-pink);"></span>
-            {getCategoryLabel(activeProject.category)}
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase border"
+              style="background: rgba(144, 39, 241, 0.14); border-color: rgba(212, 72, 247, 0.32); color: var(--theme-pink-l);"
+            >
+              <span class="w-1.5 h-1.5 rounded-full" style="background: var(--theme-pink);"></span>
+              {getCategoryLabel(activeProject.category)}
+            </div>
+
+            {#if 'status' in activeProject && activeProject.status === 'in_progress'}
+              <div
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase border"
+                style="background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.38); color: #fbbf24;"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                {STATUS_LABELS.in_progress[$currentLang]}
+              </div>
+            {/if}
           </div>
 
           <h3

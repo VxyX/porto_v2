@@ -126,6 +126,17 @@ export const jpData = {
   ],
   projects: [
     {
+      id: 0,
+      title: 'KenyakuOCR v2',
+      description: 'Rust & Tauri 2で全面刷新した次世代Kenyaku OCR。3つのネイティブONNX OCRモデル、高速ピクセル変化検知、Lindera（UniDic）による文脈読み解析、フローティングウィジェットを搭載し、日本語ゲーム上にリアルタイムでふりがなを直接オーバーレイ表示します。',
+      technologies: ['Tauri 2', 'Rust', 'React 19', 'TypeScript', 'ONNX Runtime', 'Lindera (UniDic)', 'SQLite', 'Win32 API'],
+      image: '/img/project_img/KenyakuOCR_v2.jpg',
+      github: '#',
+      live: '#',
+      category: 'desktop_ai',
+      status: 'in_progress',
+    },
+    {
       id: 1,
       title: 'Sobat Dimsum',
       description: 'Sobat Dimsum専用の在庫管理システム。（大学の課題）',

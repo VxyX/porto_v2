@@ -126,6 +126,17 @@ export const idData = {
   ],
   projects: [
     {
+      id: 0,
+      title: 'KenyakuOCR v2',
+      description: 'Rewrite generasi baru Kenyaku OCR berbasis Rust & Tauri 2. Menampilkan overlay furigana real-time (click-through) langsung di atas game Jepang menggunakan 3 model ONNX OCR native, pixel-change gate <0.5ms, bacaan konteks Lindera UniDic, serta floating widget.',
+      technologies: ['Tauri 2', 'Rust', 'React 19', 'TypeScript', 'ONNX Runtime', 'Lindera (UniDic)', 'SQLite', 'Win32 API'],
+      image: '/img/project_img/KenyakuOCR_v2.jpg',
+      github: '#',
+      live: '#',
+      category: 'desktop_ai',
+      status: 'in_progress',
+    },
+    {
       id: 1,
       title: 'Sobat Dimsum',
       description: 'Sistem manajemen inventaris khusus untuk Sobat Dimsum. (Tugas Kuliah)',

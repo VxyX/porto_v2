@@ -17,6 +17,7 @@
 
   const PRELOAD_IMAGES = [
     '/img/profil2.jpg',
+    '/img/project_img/KenyakuOCR_v2.jpg',
     '/img/project_img/SobatDimsum.png',
     '/img/project_img/OCR_JP.png',
     '/img/project_img/3DPong.png',
