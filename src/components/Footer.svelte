@@ -15,13 +15,13 @@
     const ctx = gsap.context(() => {
       gsap.from('.footer-brand', {
         scrollTrigger: { trigger: '.footer-brand', start: 'top 95%' },
-        y: 20, opacity: 0, duration: 0.8, ease: 'power3.out',
+        y: 20, opacity: 0, duration: 0.85, ease: 'power4.out',
       });
 
       gsap.from('.footer-social-icon', {
         scrollTrigger: { trigger: '.footer-brand', start: 'top 95%' },
-        scale: 0, opacity: 0, duration: 0.45, stagger: 0.07,
-        ease: 'back.out(2)', delay: 0.2,
+        y: 14, opacity: 0, duration: 0.55, stagger: 0.06,
+        ease: 'power3.out', delay: 0.15,
       });
     }, footerEl);
 
@@ -31,8 +31,8 @@
 
 <footer
   bind:this={footerEl}
-  class="relative py-10 border-t overflow-hidden"
-  style="background-color: var(--bg-base); border-color: var(--border-subtle);"
+  class="relative py-10 border-t overflow-hidden z-10"
+  style="border-color: var(--border-subtle);"
 >
   <div class="max-w-7xl mx-auto px-6 relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6">
     <!-- Brand & Copyright -->

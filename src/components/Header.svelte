@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { gsap } from '../utils/gsapSetup';
   import { scrollToSection } from '../utils/gsapAnimations';
+  import { getPathForSection, getSectionFromPath, syncUrlForSection } from '../utils/sectionRoutes';
   import { currentLang, setLanguage, type Language } from '../stores/langStore';
   import { getPortfolioData } from '../data/portfolioData';
 
@@ -12,13 +13,15 @@
   let mobileMenuOpen = false;
   let activeSection = 'beranda';
   let isNavClicking = false;
+  let isScrolled = false;
   let clickTimeout: any;
 
   $: activeData = getPortfolioData($currentLang);
   $: personalInfo = activeData.personalInfo;
 
-  function handleNavClick(key: string) {
+  function handleNavClick(key: string, pushHistory = true) {
     activeSection = key;
+    if (pushHistory) syncUrlForSection(key, 'push');
     isNavClicking = true;
     clearTimeout(clickTimeout);
 
@@ -28,57 +31,102 @@
 
     clickTimeout = setTimeout(() => {
       isNavClicking = false;
-    }, 1100);
+    }, 2600);
   }
 
   onMount(() => {
     const sectionKeys = ['beranda', 'tentang', 'pengalaman', 'keterampilan', 'proyek', 'kontak'];
+    let rafPending = false;
 
-    const observerOptions = {
-      root: null,
-      rootMargin: '-20% 0px -40% 0px',
-      threshold: 0,
-    };
-
-    const observer = new IntersectionObserver((entries) => {
+    const updateActiveSection = (syncUrl = true) => {
       if (isNavClicking) return;
 
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          activeSection = entry.target.id;
-        }
-      });
-    }, observerOptions);
+      const probeY = window.innerHeight * 0.38;
+      let current = sectionKeys[0];
 
-    sectionKeys.forEach((key) => {
-      const el = document.getElementById(key);
-      if (el) observer.observe(el);
-    });
+      for (const key of sectionKeys) {
+        const el = document.getElementById(key);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom > probeY) {
+          current = key;
+          break;
+        }
+        if (rect.top <= probeY) {
+          current = key;
+        }
+      }
+
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 16) {
+        current = 'kontak';
+      }
+
+      if (activeSection !== current) {
+        activeSection = current;
+        if (syncUrl) syncUrlForSection(current, 'replace');
+      }
+    };
+
+    const handleScroll = () => {
+      isScrolled = window.scrollY > 40;
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          updateActiveSection(true);
+        });
+      }
+    };
+
+    const handleDissolveSection = (e: Event) => {
+      const ce = e as CustomEvent<{ sectionId?: string }>;
+      if (ce.detail?.sectionId && sectionKeys.includes(ce.detail.sectionId)) {
+        activeSection = ce.detail.sectionId;
+        syncUrlForSection(ce.detail.sectionId, 'replace');
+      }
+    };
+
+    const handlePopState = () => {
+      const targetSection = getSectionFromPath(window.location.pathname) ?? 'beranda';
+      handleNavClick(targetSection, false);
+    };
+
+    const handleResize = () => updateActiveSection(false);
+
+    isScrolled = window.scrollY > 40;
+    updateActiveSection(false);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('dissolve:section', handleDissolveSection);
+    window.addEventListener('popstate', handlePopState);
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
       tl.fromTo(
         header,
-        { y: 30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8 }
+        { y: -20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.75, ease: 'power4.out' }
       ).fromTo(
         '.nav-item',
-        { y: -10, opacity: 0 },
+        { y: -8, opacity: 0 },
         {
           y: 0,
           opacity: 1,
           duration: 0.5,
-          stagger: 0.08,
-          ease: 'power2.out',
+          stagger: 0.06,
+          ease: 'power3.out',
         },
-        '-=0.4'
+        '-=0.45'
       );
     }, header);
 
     return () => {
       clearTimeout(clickTimeout);
-      observer.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('dissolve:section', handleDissolveSection);
+      window.removeEventListener('popstate', handlePopState);
       ctx.revert();
     };
   });
@@ -90,13 +138,10 @@
 
 <nav
   bind:this={header}
-  class="sticky top-0 left-0 right-0 w-full max-w-[100vw] z-50 py-4 px-6 shadow-xl border-y transition-colors duration-300"
-  style="
-    background: var(--bg-nav);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-color: var(--border-subtle);
-  "
+  class="fixed top-0 left-0 right-0 w-full max-w-[100vw] z-50 px-6 transition-all duration-300 {isScrolled || mobileMenuOpen ? 'py-3.5 shadow-xl border-b' : 'py-5 border-b border-transparent'}"
+  style={isScrolled || mobileMenuOpen
+    ? `background: var(--bg-nav); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-color: var(--border-subtle); transform: translateZ(0);`
+    : `background: linear-gradient(to bottom, var(--bg-nav) 0%, transparent 100%); border-color: transparent; transform: translateZ(0);`}
 >
   <div class="max-w-7xl mx-auto flex justify-between items-center">
 
@@ -110,7 +155,7 @@
       {#each activeData.nav as item}
         {@const isActive = activeSection === item.key}
         <a
-          href="#{item.key}"
+          href={getPathForSection(item.key)}
           class="nav-item px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer relative group text-sm font-medium"
           style={isActive ? 'color: var(--theme-pink); background: var(--bg-card-hover); font-weight: 600;' : 'color: var(--text-secondary);'}
           on:click|preventDefault={() => { handleNavClick(item.key); }}
@@ -240,7 +285,7 @@
       {#each activeData.nav as item}
         {@const isActive = activeSection === item.key}
         <a
-          href="#{item.key}"
+          href={getPathForSection(item.key)}
           class="block py-3 px-4 rounded-lg transition-all duration-300 cursor-pointer mb-1.5 font-medium text-sm flex items-center justify-between"
           style={isActive ? 'color: var(--theme-pink); background: var(--bg-card-hover); font-weight: 600; border-left: 3px solid var(--theme-pink);' : 'color: var(--text-secondary);'}
           on:click|preventDefault={() => { handleNavClick(item.key); mobileMenuOpen = false; }}

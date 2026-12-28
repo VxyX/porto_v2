@@ -6,125 +6,138 @@
   import SocialIcon from './SocialIcon.svelte';
 
   let contactSection: HTMLElement;
+  let copiedField: 'email' | 'phone' | null = null;
+  let copyTimer: ReturnType<typeof setTimeout> | null = null;
 
   $: activeData = getPortfolioData($currentLang);
   $: contactText = activeData.contactSection;
   $: personalInfo = activeData.personalInfo;
   $: socialLinks = activeData.socialLinks;
 
+  async function copyText(field: 'email' | 'phone', value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      copiedField = field;
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copiedField = null;
+      }, 2000);
+    } catch {
+      // Clipboard fallback ignored cleanly
+    }
+  }
+
   onMount(() => {
     const ctx = gsap.context(() => {
       // Main section header animations
       gsap.from('.contact-title', {
         scrollTrigger: { trigger: '.contact-title', start: 'top 88%' },
-        y: -30,
+        clipPath: 'inset(0 0 100% 0)',
+        y: 28,
+        opacity: 0,
+        duration: 0.95,
+        ease: 'power4.out',
+      });
+
+      gsap.from('.contact-subtitle', {
+        scrollTrigger: { trigger: '.contact-subtitle', start: 'top 90%' },
+        y: 22,
         opacity: 0,
         duration: 0.8,
         ease: 'power3.out',
       });
 
-      gsap.from('.contact-subtitle', {
-        scrollTrigger: { trigger: '.contact-subtitle', start: 'top 90%' },
-        y: 20,
-        opacity: 0,
-        duration: 0.7,
-        ease: 'power2.out',
-      });
-
       // Left column: Direct Contact Section
       gsap.from('.contact-direct-title', {
         scrollTrigger: { trigger: '.contact-direct-title', start: 'top 90%' },
-        x: -30,
+        y: 20,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.75,
         ease: 'power3.out',
       });
 
       gsap.utils.toArray<HTMLElement>('.contact-direct-card').forEach((card, i) => {
         gsap.from(card, {
           scrollTrigger: { trigger: card, start: 'top 92%' },
-          x: -40,
+          y: 30,
           opacity: 0,
-          duration: 0.7,
-          delay: i * 0.1,
-          ease: 'power3.out',
+          duration: 0.8,
+          delay: i * 0.08,
+          ease: 'power4.out',
         });
       });
 
       // Right column: Social Cards Grid
       gsap.from('.contact-social-title', {
         scrollTrigger: { trigger: '.contact-social-title', start: 'top 90%' },
-        x: 30,
+        y: 20,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.75,
         ease: 'power3.out',
       });
 
       gsap.utils.toArray<HTMLElement>('.contact-social-card').forEach((card, i) => {
         gsap.from(card, {
           scrollTrigger: { trigger: card, start: 'top 92%' },
-          y: 40,
+          y: 32,
           opacity: 0,
-          scale: 0.95,
-          duration: 0.7,
-          delay: (i % 2) * 0.1,
-          ease: 'power3.out',
+          duration: 0.8,
+          delay: (i % 2) * 0.08,
+          ease: 'power4.out',
         });
       });
     }, contactSection);
 
-    return () => ctx.revert();
+    return () => {
+      if (copyTimer) clearTimeout(copyTimer);
+      ctx.revert();
+    };
   });
 </script>
 
 <section
   id="kontak"
   bind:this={contactSection}
-  class="relative py-20 overflow-hidden"
-  style="background-color: var(--bg-base);"
+  class="relative flex-1 flex flex-col justify-center py-24"
 >
-  <!-- Ambient Orbs -->
-  <div
-    class="absolute top-10 left-10 w-72 h-72 rounded-full blur-3xl pointer-events-none"
-    style="background: var(--theme-purple); opacity: 0.10;"
-  ></div>
-  <div
-    class="absolute bottom-10 right-10 w-72 h-72 rounded-full blur-3xl pointer-events-none"
-    style="background: var(--theme-pink); opacity: 0.08;"
-  ></div>
 
-  <div class="max-w-7xl mx-auto px-6 relative z-10">
-    <h2
-      class="contact-title text-4xl font-bold text-center mb-6"
-      style="color: var(--text-primary);"
-    >
-      {contactText.title}
-    </h2>
-    <p
-      class="contact-subtitle text-center max-w-2xl mx-auto mb-16"
-      style="color: var(--text-muted);"
-    >
-      {contactText.subtitle}
-    </p>
+  <div class="dissolve-content max-w-7xl w-full mx-auto px-6 relative z-10">
+    <div class="text-center mb-14">
+      <div class="section-eyebrow mb-2">#04 · Connect</div>
+      <h2
+        class="contact-title text-3xl sm:text-4xl font-bold mb-4"
+        style="color: var(--text-primary);"
+      >
+        {contactText.title}
+      </h2>
+      <p
+        class="contact-subtitle max-w-2xl mx-auto text-sm sm:text-base"
+        style="color: var(--text-muted);"
+      >
+        {contactText.subtitle}
+      </p>
+    </div>
 
     <div class="grid lg:grid-cols-12 gap-8 items-start">
-      <!-- Left Side: Single-layered Direct Contact Cards -->
+      <!-- Left Side: Interactive Direct Contact Cards -->
       <div class="lg:col-span-5 space-y-4">
         <h3 class="contact-direct-title text-xl font-bold flex items-center mb-4" style="color: var(--text-primary);">
-          <span class="w-3 h-3 rounded-full mr-3" style="background: var(--theme-purple);"></span>
+          <span class="w-2.5 h-2.5 rounded-full mr-3" style="background: var(--theme-purple);"></span>
           {contactText.directTitle}
         </h3>
 
-        <!-- Email Card -->
-        <div
-          class="contact-direct-card flex items-center p-5 rounded-2xl"
-          style="background: var(--bg-card); border: 1px solid var(--border-subtle);"
+        <!-- Email Card (Click to Copy) -->
+        <button
+          type="button"
+          on:click={() => copyText('email', personalInfo.email)}
+          class="btn-plain contact-direct-card glass-card w-full text-left flex items-center p-5 rounded-2xl hover-lift group"
+          aria-label={`Copy email ${personalInfo.email}`}
         >
           <div
             class="p-3.5 rounded-xl mr-4 flex-shrink-0"
-            style="background: rgba(144, 39, 241, 0.15); color: var(--theme-purple);"
+            style="background: rgba(144, 39, 241, 0.16); color: var(--theme-pink);"
           >
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -141,18 +154,28 @@
               {personalInfo.email}
             </div>
           </div>
-        </div>
+          <span
+            class="ml-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex-shrink-0 transition-colors"
+            style={copiedField === 'email'
+              ? 'background: rgba(34, 197, 94, 0.18); color: #4ade80; border-color: rgba(34, 197, 94, 0.35);'
+              : 'background: var(--bg-card-hover); color: var(--text-muted); border-color: var(--border-subtle);'}
+          >
+            {copiedField === 'email' ? 'Copied' : 'Copy'}
+          </span>
+        </button>
 
-        <!-- Phone / WhatsApp Card -->
-        <div
-          class="contact-direct-card flex items-center p-5 rounded-2xl"
-          style="background: var(--bg-card); border: 1px solid var(--border-subtle);"
+        <!-- Phone / WhatsApp Card (Click to Copy) -->
+        <button
+          type="button"
+          on:click={() => copyText('phone', personalInfo.phone)}
+          class="btn-plain contact-direct-card glass-card w-full text-left flex items-center p-5 rounded-2xl hover-lift group"
+          aria-label={`Copy phone ${personalInfo.phone}`}
         >
           <div
             class="p-3.5 rounded-xl mr-4 flex-shrink-0"
-            style="background: rgba(34, 197, 94, 0.15); color: #22c55e;"
+            style="background: rgba(34, 197, 94, 0.15); color: #4ade80;"
           >
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -162,28 +185,32 @@
             </svg>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color: #22c55e;">
+            <div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color: #4ade80;">
               {contactText.labels.phone}
             </div>
             <div class="font-bold text-sm sm:text-base truncate" style="color: var(--text-primary);">
               {personalInfo.phone}
             </div>
-            <div class="text-xs mt-1" style="color: var(--text-muted);">
-              WhatsApp & Telepon
-            </div>
           </div>
-        </div>
+          <span
+            class="ml-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex-shrink-0 transition-colors"
+            style={copiedField === 'phone'
+              ? 'background: rgba(34, 197, 94, 0.18); color: #4ade80; border-color: rgba(34, 197, 94, 0.35);'
+              : 'background: var(--bg-card-hover); color: var(--text-muted); border-color: var(--border-subtle);'}
+          >
+            {copiedField === 'phone' ? 'Copied' : 'Copy'}
+          </span>
+        </button>
 
         <!-- Location Card -->
         <div
-          class="contact-direct-card flex items-center p-5 rounded-2xl"
-          style="background: var(--bg-card); border: 1px solid var(--border-subtle);"
+          class="contact-direct-card glass-card flex items-center p-5 rounded-2xl"
         >
           <div
             class="p-3.5 rounded-xl mr-4 flex-shrink-0"
-            style="background: rgba(144, 39, 241, 0.15); color: var(--theme-purple);"
+            style="background: rgba(144, 39, 241, 0.16); color: var(--theme-pink);"
           >
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -209,10 +236,10 @@
         </div>
       </div>
 
-      <!-- Right Side: Single-layered Social Media Profile Cards Grid -->
+      <!-- Right Side: Specular Glass Social Profile Cards Grid -->
       <div class="lg:col-span-7 space-y-4">
         <h3 class="contact-social-title text-xl font-bold flex items-center mb-4" style="color: var(--text-primary);">
-          <span class="w-3 h-3 rounded-full mr-3" style="background: var(--theme-pink);"></span>
+          <span class="w-2.5 h-2.5 rounded-full mr-3" style="background: var(--theme-pink);"></span>
           {contactText.socialTitle}
         </h3>
 
@@ -222,8 +249,7 @@
               href={social.url}
               target="_blank"
               rel="noopener noreferrer"
-              class="contact-social-card p-5 rounded-2xl transition-colors duration-300 hover-lift group block"
-              style="background: var(--bg-card); border: 1px solid var(--border-subtle);"
+              class="contact-social-card glass-card p-5 rounded-2xl hover-lift group block"
             >
               <div class="flex items-center justify-between mb-3">
                 <div

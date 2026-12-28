@@ -10,53 +10,72 @@
   $: skillsText = activeData.skillsSection;
   $: skills = activeData.skills;
 
+  const BACKEND_NAMES = new Set(['Python 3', 'FastAPI', 'Odoo ERP', 'JavaScript']);
+  const INFRA_NAMES = new Set(['PostgreSQL', 'Redis', 'Docker', 'Linux', 'Git']);
+
+  $: backendSkills = skills.filter((s) => BACKEND_NAMES.has(s.name));
+  $: infraSkills = skills.filter((s) => INFRA_NAMES.has(s.name));
+
+  const ADDITIONAL_SKILLS = [
+    'RESTful APIs',
+    'Dead Letter Queue (DLQ)',
+    'Owl.js',
+    'PyQt',
+    'Svelte',
+    'Tesseract OCR',
+    'HTML & CSS',
+    'System Migration',
+  ];
+
+  const GROUP_TITLES = {
+    backend: { en: 'Backend & Languages', id: 'Backend & Bahasa', jp: 'バックエンド & 言語' },
+    infra:   { en: 'Data & Infrastructure', id: 'Data & Infrastruktur', jp: 'データ & インフラ' },
+  };
+
   onMount(() => {
     const ctx = gsap.context(() => {
-      // Title: scale + fade only — no blur (filter is not GPU-composited)
-      gsap.from('.skills-title', {
-        scrollTrigger: { trigger: '.skills-title', start: 'top 88%' },
-        scale: 0.85, opacity: 0, duration: 0.8, ease: 'power3.out',
+      gsap.from('.skills-header', {
+        scrollTrigger: { trigger: '.skills-header', start: 'top 88%', once: true },
+        y: 26,
+        opacity: 0,
+        duration: 0.85,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
       });
 
-      gsap.from('.skills-subtitle', {
-        scrollTrigger: { trigger: '.skills-subtitle', start: 'top 90%' },
-        y: 20, opacity: 0, duration: 0.7, ease: 'power2.out',
-      });
-
-      // Cards: only animate cards not yet in viewport at load time.
-      // Cards already visible are left alone — never set to opacity:0.
-      gsap.utils.toArray<HTMLElement>('.skill-card').forEach((card) => {
+      gsap.utils.toArray<HTMLElement>('.skills-bento-card').forEach((card, i) => {
         const rect = card.getBoundingClientRect();
-        const inViewOnLoad = rect.top < window.innerHeight;
-
-        if (!inViewOnLoad) {
-          gsap.set(card, { opacity: 0, y: 40, scale: 0.95 });
+        if (rect.top >= window.innerHeight) {
+          gsap.set(card, { opacity: 0, y: 30 });
           ScrollTrigger.create({
             trigger: card,
             start: 'top 90%',
             once: true,
-            onEnter: () => gsap.to(card, {
-              opacity: 1, y: 0, scale: 1,
-              duration: 0.55, ease: 'power3.out',
-            }),
+            onEnter: () =>
+              gsap.to(card, {
+                opacity: 1,
+                y: 0,
+                duration: 0.75,
+                delay: i * 0.08,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+              }),
           });
         }
       });
 
-      // Skill bars: animate width (acceptable — only triggers once per bar)
-      gsap.utils.toArray<HTMLElement>('.skills-bar').forEach((bar) => {
-        const targetW = bar.style.width;
-        gsap.fromTo(bar, { width: '0%' }, {
-          width: targetW, duration: 1.2, ease: 'power2.out',
-          scrollTrigger: { trigger: bar, start: 'top 92%' },
-        });
-      });
-
-      gsap.from('.add-skill-chip', {
-        scrollTrigger: { trigger: '.add-skills-grid', start: 'top 88%' },
-        y: 30, opacity: 0, scale: 0.9, duration: 0.45,
-        stagger: { each: 0.05, from: 'center' },
-        ease: 'power2.out',
+      gsap.utils.toArray<HTMLElement>('.skills-bar-fill').forEach((bar) => {
+        const targetW = bar.dataset.width || '80%';
+        gsap.fromTo(
+          bar,
+          { width: '0%' },
+          {
+            width: targetW,
+            duration: 1.1,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: bar, start: 'top 94%', once: true },
+          }
+        );
       });
     }, skillsSection);
 
@@ -67,73 +86,159 @@
 <section
   id="keterampilan"
   bind:this={skillsSection}
-  class="relative py-20 overflow-hidden"
-  style="background-color: var(--bg-base);"
+  class="relative py-24"
 >
-  <div class="absolute top-20 left-20 w-64 h-64 rounded-full blur-3xl"
-    style="background: var(--theme-purple); opacity: 0.12;"></div>
-  <div class="absolute bottom-20 right-20 w-64 h-64 rounded-full blur-3xl"
-    style="background: var(--theme-pink); opacity: 0.09;"></div>
 
-  <div class="max-w-7xl mx-auto px-6 relative z-10">
-    <h2 class="skills-title text-4xl font-bold text-center mb-6"
-      style="color: var(--text-primary);">
-      {skillsText.title}
-    </h2>
-    <p class="skills-subtitle text-center max-w-2xl mx-auto mb-16"
-      style="color: var(--text-muted);">
-      {skillsText.subtitle}
-    </p>
-
-    <div class="skills-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-      {#each skills as skill}
-        <div
-          class="skill-card rounded-2xl p-6 border hover-lift transition-colors duration-300"
-          style="background: var(--bg-card); border-color: var(--border-subtle);"
-        >
-          <div class="flex items-center mb-4">
-            <div
-              class="w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold mr-4 text-sm"
-              style="background: var(--theme-grad);"
-            >
-              {skill.name.substring(0, 2).toUpperCase()}
-            </div>
-            <div>
-              <h3 class="text-lg font-bold" style="color: var(--text-primary);">{skill.name}</h3>
-              <div class="text-sm" style="color: var(--theme-pink);">{skill.category}</div>
-            </div>
-          </div>
-
-          <div class="mb-2 flex justify-between">
-            <span style="color: var(--text-muted);">{skillsText.skillLevel}</span>
-            <span class="font-medium" style="color: var(--theme-pink);">{skill.level}%</span>
-          </div>
-          <div class="skill-bar">
-            <div class="skills-bar skill-progress" style="width: {skill.level}%;"></div>
-          </div>
-        </div>
-      {/each}
+  <div class="dissolve-content max-w-7xl mx-auto px-6 relative z-10">
+    <div class="skills-header text-center mb-14">
+      <div class="section-eyebrow mb-2">Core Stack</div>
+      <h2 class="text-3xl sm:text-4xl font-bold mb-4" style="color: var(--text-primary);">
+        {skillsText.title}
+      </h2>
+      <p class="max-w-2xl mx-auto text-sm sm:text-base" style="color: var(--text-muted);">
+        {skillsText.subtitle}
+      </p>
     </div>
 
-    <div
-      class="mt-20 p-8 rounded-2xl border"
-      style="background: var(--bg-card); border-color: var(--border-subtle);"
-    >
-      <h3 class="text-2xl font-bold text-center mb-8" style="color: var(--text-primary);">
-        {skillsText.additionalTitle}
-      </h3>
-      <div class="add-skills-grid grid grid-cols-2 md:grid-cols-4 gap-6">
-        {#each ['RESTful APIs', 'Dead Letter Queue (DLQ)', 'Owl.js', 'PyQt', 'Svelte', 'Tesseract OCR', 'HTML & CSS', 'System Migration'] as additionalSkill}
-          <div
-            class="add-skill-chip flex flex-col items-center p-4 rounded-xl transition-colors duration-300 cursor-default border border-transparent"
-            style="background: var(--bg-card-hover);"
-          >
-            <div class="text-2xl mb-2">⚙️</div>
-            <div class="text-center text-sm font-medium" style="color: var(--text-secondary);">
-              {additionalSkill}
+    <!-- Categorized Glass Bento Grid (2 primary skill groups + full-width additional stack) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Bento Card 1: Backend & Languages -->
+      <div class="skills-bento-card glass-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-3.5 mb-6 pb-4 border-b" style="border-color: var(--border-subtle);">
+            <div
+              class="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0"
+              style="background: var(--theme-grad);"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-bold" style="color: var(--text-primary);">
+                {GROUP_TITLES.backend[$currentLang]}
+              </h3>
+              <p class="text-xs" style="color: var(--text-muted);">
+                {backendSkills.length} {skillsText.skillLevel}
+              </p>
             </div>
           </div>
-        {/each}
+
+          <div class="space-y-5">
+            {#each backendSkills as skill}
+              <div>
+                <div class="flex items-baseline justify-between mb-1.5">
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-semibold text-sm sm:text-base" style="color: var(--text-primary);">
+                      {skill.name}
+                    </span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-md" style="background: rgba(144, 39, 241, 0.14); color: var(--theme-pink-l);">
+                      {skill.category}
+                    </span>
+                  </div>
+                  <span class="font-display text-xs font-bold tabular-nums" style="color: var(--theme-pink);">
+                    {skill.level}%
+                  </span>
+                </div>
+                <div class="h-1.5 rounded-full overflow-hidden" style="background: var(--bg-card-hover);">
+                  <div
+                    class="skills-bar-fill h-full rounded-full"
+                    data-width="{skill.level}%"
+                    style="width: {skill.level}%; background: var(--theme-grad);"
+                  ></div>
+                </div>
+              </div>
+            {/each}
+          </div>
+        </div>
+      </div>
+
+      <!-- Bento Card 2: Data & Infrastructure -->
+      <div class="skills-bento-card glass-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-3.5 mb-6 pb-4 border-b" style="border-color: var(--border-subtle);">
+            <div
+              class="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0"
+              style="background: var(--theme-grad);"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-bold" style="color: var(--text-primary);">
+                {GROUP_TITLES.infra[$currentLang]}
+              </h3>
+              <p class="text-xs" style="color: var(--text-muted);">
+                {infraSkills.length} {skillsText.skillLevel}
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            {#each infraSkills as skill}
+              <div>
+                <div class="flex items-baseline justify-between mb-1.5">
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-semibold text-sm sm:text-base" style="color: var(--text-primary);">
+                      {skill.name}
+                    </span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-md" style="background: rgba(144, 39, 241, 0.14); color: var(--theme-pink-l);">
+                      {skill.category}
+                    </span>
+                  </div>
+                  <span class="font-display text-xs font-bold tabular-nums" style="color: var(--theme-pink);">
+                    {skill.level}%
+                  </span>
+                </div>
+                <div class="h-1.5 rounded-full overflow-hidden" style="background: var(--bg-card-hover);">
+                  <div
+                    class="skills-bar-fill h-full rounded-full"
+                    data-width="{skill.level}%"
+                    style="width: {skill.level}%; background: var(--theme-grad);"
+                  ></div>
+                </div>
+              </div>
+            {/each}
+          </div>
+        </div>
+      </div>
+
+      <!-- Bento Card 3: Full-Width Additional Tools & Ecosystem (Zero Emojis!) -->
+      <div class="skills-bento-card glass-card rounded-2xl p-6 sm:p-7 lg:col-span-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 border"
+              style="background: rgba(144, 39, 241, 0.14); border-color: var(--border-subtle); color: var(--theme-pink);"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold" style="color: var(--text-primary);">
+              {skillsText.additionalTitle}
+            </h3>
+          </div>
+          <span class="text-xs font-medium uppercase tracking-widest" style="color: var(--text-muted);">
+            Ecosystem &amp; Workflow
+          </span>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+          {#each ADDITIONAL_SKILLS as additionalSkill}
+            <span
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors duration-200 hover:border-purple-400"
+              style="background: var(--bg-card-hover); border-color: var(--border-subtle); color: var(--text-secondary);"
+            >
+              <span class="w-1.5 h-1.5 rounded-full" style="background: var(--theme-pink);"></span>
+              {additionalSkill}
+            </span>
+          {/each}
+        </div>
       </div>
     </div>
   </div>

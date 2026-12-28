@@ -1,11 +1,16 @@
 // utils/gsapAnimations.ts
 import { gsap } from './gsapSetup';
 
-// Fungsi untuk animasi scroll ke section
+// Fungsi untuk animasi scroll ke section (uses timed liquid dissolve across Acts, smooth scroll within same Act)
 export const scrollToSection = (sectionId: string, onComplete?: () => void) => {
+    const navDetail = { sectionId, onComplete, handled: false };
+    window.dispatchEvent(new CustomEvent('dissolve:navigate', { detail: navDetail }));
+    if (navDetail.handled) return;
+
+    const isActStart = ['beranda', 'tentang', 'proyek', 'kontak'].includes(sectionId);
     gsap.to(window, {
         duration: 1,
-        scrollTo: { y: `#${sectionId}`, offsetY: 80 },
+        scrollTo: { y: `#${sectionId}`, offsetY: isActStart ? 0 : 72 },
         ease: "power2.inOut",
         onComplete: onComplete,
     });

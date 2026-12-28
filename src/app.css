@@ -24,40 +24,48 @@
 /* ---- DARK MODE (default / class="dark") ---- */
 :root,
 .dark {
-  --bg-base: #0b031b;
-  --bg-surface: #1a0a2e;
-  --bg-card: #1a0a2e;
-  --bg-card-hover: #261042;
-  --bg-nav: rgba(11, 3, 27, 0.82);
+  --bg-void: #060112;
+  --bg-amethyst: #160a2c;
+  --bg-base: var(--bg-void);
+  --bg-surface: var(--bg-amethyst);
+  --bg-card: rgba(31, 16, 58, 0.86);
+  --bg-card-hover: #2b1650;
+  --bg-nav: rgba(10, 3, 24, 0.88);
 
-  --text-primary: rgba(255, 255, 255, 0.92);
-  --text-secondary: rgba(210, 190, 230, 0.75);
-  --text-muted: rgba(180, 150, 210, 0.55);
+  --text-primary: rgba(255, 255, 255, 0.94);
+  --text-secondary: rgba(216, 196, 238, 0.78);
+  --text-muted: rgba(182, 154, 214, 0.58);
 
   --border-subtle: rgba(212, 72, 247, 0.18);
-  --border-accent: rgba(212, 72, 247, 0.40);
+  --border-accent: rgba(212, 72, 247, 0.45);
+  --glass-bg: rgba(24, 12, 46, 0.72);
+  --glass-specular: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(212, 72, 247, 0.12) 45%, rgba(144, 39, 241, 0.05) 100%);
 
-  --scrollbar-track: #0b031b;
+  --scrollbar-track: #060112;
 
   color-scheme: dark;
 }
 
 /* ---- LIGHT MODE (class="light" on <html>) ---- */
 .light {
-  --bg-base: #fdf6ff;
-  --bg-surface: #f5e8ff;
-  --bg-card: #f0d8fd;
-  --bg-card-hover: #e8c8fb;
-  --bg-nav: rgba(253, 246, 255, 0.88);
+  --bg-void: #fdf6ff;
+  --bg-amethyst: #efe0ff;
+  --bg-base: var(--bg-void);
+  --bg-surface: var(--bg-amethyst);
+  --bg-card: rgba(255, 255, 255, 0.84);
+  --bg-card-hover: #f3e2ff;
+  --bg-nav: rgba(253, 246, 255, 0.90);
 
   --text-primary: #1a0035;
   --text-secondary: #4a1a7a;
-  --text-muted: #7a3aaa;
+  --text-muted: #7638a8;
 
-  --border-subtle: rgba(144, 39, 241, 0.20);
-  --border-accent: rgba(144, 39, 241, 0.45);
+  --border-subtle: rgba(144, 39, 241, 0.18);
+  --border-accent: rgba(144, 39, 241, 0.42);
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-specular: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(212, 72, 247, 0.10) 55%, rgba(144, 39, 241, 0.08) 100%);
 
-  --scrollbar-track: #f5e8ff;
+  --scrollbar-track: #efe0ff;
 
   color-scheme: light;
 }
@@ -81,6 +89,15 @@ body {
   width: 100%;
   max-width: 100vw;
   overflow-x: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 body {
@@ -88,11 +105,16 @@ body {
   min-height: 100vh;
   background-color: var(--bg-base);
   color: var(--text-primary);
-  font-family: 'Inter', 'Roboto', system-ui, sans-serif;
+  font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Space Grotesk', 'DM Sans', system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 #app,
@@ -103,23 +125,12 @@ body {
 }
 
 /* =====================================================================
-   SCROLLBAR
+   SCROLLBAR (hidden globally for immersive scroll-driven flow)
    ===================================================================== */
 ::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--theme-grad);
-  border-radius: 30px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--theme-pink-l);
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* =====================================================================
@@ -165,7 +176,47 @@ body {
    BACKGROUNDS / GRADIENTS
    ===================================================================== */
 .bg-main {
-  background-color: var(--bg-base);
+  background-color: var(--bg-void);
+}
+
+.bg-void {
+  background-color: var(--bg-void);
+}
+
+.bg-amethyst {
+  background-color: var(--bg-amethyst);
+}
+
+/* Subtle twinkling starfield overlay for Hero void */
+.cosmic-dust {
+  will-change: opacity;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 244, 214, 0.65), transparent),
+    radial-gradient(1px 1px at 26% 32%, rgba(235, 200, 255, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 41% 14%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 58% 24%, rgba(255, 232, 190, 0.55), transparent),
+    radial-gradient(1.8px 1.8px at 73% 12%, rgba(242, 212, 255, 0.65), transparent),
+    radial-gradient(1px 1px at 86% 28%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.2px 1.2px at 18% 58%, rgba(212, 72, 247, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 34% 68%, rgba(255, 240, 210, 0.45), transparent),
+    radial-gradient(1px 1px at 66% 52%, rgba(235, 200, 255, 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 82% 62%, rgba(255, 244, 214, 0.55), transparent),
+    radial-gradient(1px 1px at 91% 46%, rgba(212, 72, 247, 0.4), transparent),
+    radial-gradient(1.2px 1.2px at 8% 78%, rgba(255, 255, 255, 0.4), transparent);
+  animation: cosmic-twinkle 7s ease-in-out infinite alternate;
+}
+
+.light .cosmic-dust {
+  opacity: 0.22;
+}
+
+@keyframes cosmic-twinkle {
+  0% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0.85;
+  }
 }
 
 .bg-gradient-dark {
@@ -193,6 +244,32 @@ body {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-subtle);
+}
+
+/* Specular frosted glass card — matches molten silver-violet dissolve aesthetic */
+.glass-card {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.10),
+    0 14px 34px -16px rgba(6, 1, 18, 0.55);
+}
+
+.light .glass-card {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    0 12px 28px -14px rgba(144, 39, 241, 0.16);
+}
+
+/* Subtle section eyebrow label */
+.section-eyebrow {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--theme-pink);
 }
 
 /* =====================================================================
@@ -353,20 +430,22 @@ body {
 /* =====================================================================
    BUTTON
    ===================================================================== */
-button {
-  border-radius: 9999px;
-  border: none;
-  padding: 0.8em 1.6em;
-  font-size: 1rem;
-  font-weight: 500;
-  font-family: inherit;
-  cursor: pointer;
-  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-  position: relative;
-  overflow: hidden;
+@layer base {
+  button {
+    border-radius: 9999px;
+    border: none;
+    padding: 0.8em 1.6em;
+    font-size: 1rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
 }
 
-button::before {
+button:not(.btn-plain)::before {
   content: '';
   position: absolute;
   top: 0;
@@ -377,11 +456,11 @@ button::before {
   transition: 0.5s;
 }
 
-button:hover::before {
+button:not(.btn-plain):hover::before {
   left: 100%;
 }
 
-button:hover {
+button:not(.btn-plain):hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 25px -5px rgba(144, 39, 241, 0.35);
 }
@@ -407,14 +486,19 @@ button:hover {
    PROJECT CARD
    ===================================================================== */
 .project-card {
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  /* Never use transition: all — it fights GSAP transform/opacity animations every frame! */
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    background-color 0.35s ease;
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-card);
+  contain: layout paint;
 }
 
 .project-card:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 25px 50px -12px rgba(144, 39, 241, 0.30);
+  transform: translateY(-8px);
+  box-shadow: 0 22px 42px -12px rgba(144, 39, 241, 0.30);
   border-color: var(--border-accent);
 }
 

@@ -19,67 +19,61 @@
   onMount(() => {
     // gsap.context() with scope — all selectors match only within heroSection
     const ctx = gsap.context(() => {
-      // ── Initial load timeline ──────────────────────────────────
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      // ── Initial load timeline (smooth ethereal reveal) ─────────
+      const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
 
       tl.fromTo(
         heroImage,
-        { scale: 0.85, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.9, ease: "back.out(1.5)" },
+        { scale: 0.9, opacity: 0, y: 18 },
+        { scale: 1, opacity: 1, y: 0, duration: 1.0, ease: "expo.out" },
       )
         .fromTo(
           ".hero-greeting",
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6 },
-          "-=0.4",
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.7 },
+          "-=0.6",
         )
         .fromTo(
           heroTitle,
-          { y: 30, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.8 },
-          "-=0.3",
+          { y: 26, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.85 },
+          "-=0.5",
         )
         .fromTo(
           heroSubtitle,
           { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.7 },
-          "-=0.4",
+          { y: 0, opacity: 1, duration: 0.75 },
+          "-=0.55",
         )
         .fromTo(
           ".hero-bio",
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.7 },
-          "-=0.4",
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.75 },
+          "-=0.55",
         )
         .fromTo(
-          ".hero-btn-primary",
-          { scale: 0.9, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.5 },
-          "-=0.3",
-        )
-        .fromTo(
-          ".hero-btn-secondary",
-          { scale: 0.9, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.5 },
-          "-=0.4",
+          ".hero-btn-primary, .hero-btn-secondary",
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.65, stagger: 0.08 },
+          "-=0.5",
         )
         .fromTo(
           ".hero-social-icon",
-          { scale: 0, opacity: 0 },
+          { y: 14, opacity: 0 },
           {
-            scale: 1,
+            y: 0,
             opacity: 1,
-            duration: 0.4,
-            stagger: 0.08,
-            ease: "back.out(2)",
+            duration: 0.5,
+            stagger: 0.06,
+            ease: "power3.out",
           },
-          "-=0.3",
+          "-=0.4",
         );
 
       // ── Floating image loop ────────────────────────────────────
       gsap.to(heroImage, {
-        y: -10,
-        duration: 3,
+        y: -8,
+        duration: 3.4,
         yoyo: true,
         repeat: -1,
         ease: "sine.inOut",
@@ -115,15 +109,15 @@
 <section
   id="beranda"
   bind:this={heroSection}
-  class="relative min-h-[calc(100vh-68px)] flex flex-col justify-center items-center py-8 overflow-hidden"
-  style="background-color: var(--bg-base);"
+  class="relative min-h-screen flex flex-col justify-center items-center pt-20 pb-10 overflow-hidden bg-void"
 >
-  <!-- Ambient orbs -->
+  <!-- Subtle cosmic starfield + ambient orbs -->
+  <div class="cosmic-dust absolute inset-0 pointer-events-none z-0"></div>
   <div class="animated-bg-element bg-purple hero-orb-purple"></div>
   <div class="animated-bg-element bg-blue hero-orb-pink"></div>
 
   <div
-    class="max-w-4xl w-full mx-auto px-6 flex flex-col items-center text-center relative z-10 my-auto"
+    class="dissolve-content hero-content max-w-4xl w-full mx-auto px-6 flex flex-col items-center text-center relative z-10 my-auto"
   >
     <!-- Profile Image (Centered Top) -->
     <div bind:this={heroImage} class="flex justify-center mb-5">

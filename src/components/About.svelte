@@ -15,18 +15,28 @@
     const ctx = gsap.context(() => {
       gsap.from('.about-title', {
         scrollTrigger: { trigger: '.about-title', start: 'top 88%' },
-        clipPath: 'inset(0 100% 0 0)',
-        opacity: 0, duration: 1, ease: 'power4.out',
+        clipPath: 'inset(0 0 100% 0)',
+        y: 28,
+        opacity: 0,
+        duration: 1.0,
+        ease: 'power4.out',
       });
 
       gsap.from('.about-bio', {
         scrollTrigger: { trigger: '.about-bio', start: 'top 88%' },
-        y: 30, opacity: 0, duration: 0.8, ease: 'power3.out',
+        y: 32,
+        opacity: 0,
+        duration: 0.9,
+        ease: 'power4.out',
       });
 
       gsap.from('.about-unified-card', {
         scrollTrigger: { trigger: '.about-unified-card', start: 'top 88%' },
-        y: 30, opacity: 0, duration: 0.8, ease: 'power3.out',
+        y: 36,
+        opacity: 0,
+        duration: 0.95,
+        delay: 0.08,
+        ease: 'power4.out',
       });
     }, aboutSection);
 
@@ -37,42 +47,34 @@
 <section
   id="tentang"
   bind:this={aboutSection}
-  class="relative py-20 overflow-hidden"
-  style="background-color: var(--bg-base);"
+  class="relative py-24"
 >
-  <!-- Ambient Orbs -->
-  <div
-    class="absolute top-1/4 left-10 w-64 h-64 rounded-full blur-3xl"
-    style="background: var(--theme-purple); opacity: 0.15;"
-  ></div>
-  <div
-    class="absolute bottom-1/4 right-10 w-64 h-64 rounded-full blur-3xl"
-    style="background: var(--theme-pink); opacity: 0.10;"
-  ></div>
 
-  <div class="max-w-7xl mx-auto px-6 relative z-10">
-    <h2
-      class="about-title text-4xl font-bold text-center mb-16"
-      style="color: var(--text-primary);"
-    >
-      {aboutText.title}
-    </h2>
+  <div class="dissolve-content max-w-7xl mx-auto px-6 relative z-10">
+    <div class="text-center mb-14">
+      <div class="section-eyebrow mb-2">#02 · Profile</div>
+      <h2
+        class="about-title text-3xl sm:text-4xl font-bold"
+        style="color: var(--text-primary);"
+      >
+        {aboutText.title}
+      </h2>
+    </div>
 
     <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
       <!-- Left column: Bio Story -->
       <div class="space-y-6">
         <p
-          class="about-bio text-lg leading-relaxed whitespace-pre-line space-y-4"
+          class="about-bio text-base sm:text-lg leading-relaxed whitespace-pre-line"
           style="color: var(--text-secondary);"
         >
           {personalInfo.bio}
         </p>
       </div>
 
-      <!-- Right column: Single Unified Profile & Skills Card -->
+      <!-- Right column: Single Unified Specular Glass Profile & Skills Card -->
       <div
-        class="about-unified-card p-6 md:p-8 rounded-2xl border transition-all duration-300 hover-lift h-auto"
-        style="background: var(--bg-card); border-color: var(--border-subtle);"
+        class="about-unified-card glass-card p-6 md:p-8 rounded-2xl hover-lift h-auto"
       >
         <!-- Top Part: Profile Header -->
         <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b" style="border-color: var(--border-subtle);">
@@ -99,16 +101,23 @@
 
             <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
               <span
-                class="px-3 py-1 text-xs rounded-full font-medium border"
+                class="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full font-medium border"
                 style="background: var(--bg-card-hover); color: var(--text-secondary); border-color: var(--border-subtle);"
               >
-                📍 {personalInfo.location}
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--theme-pink);">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                {personalInfo.location}
               </span>
               <span
-                class="px-3 py-1 text-xs rounded-full font-semibold border"
-                style="background: rgba(144, 39, 241, 0.12); color: var(--theme-pink-l); border-color: rgba(144, 39, 241, 0.3);"
+                class="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full font-semibold border"
+                style="background: rgba(34, 197, 94, 0.12); color: #4ade80; border-color: rgba(34, 197, 94, 0.30);"
               >
-                🟢 {personalInfo.availability}
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+                {personalInfo.availability}
               </span>
             </div>
           </div>
