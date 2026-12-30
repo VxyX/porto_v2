@@ -12,31 +12,34 @@
   $: skills = activeData.skills;
 
   onMount(() => {
+    const scroller = aboutSection.closest('.act-stage') ?? window;
     const ctx = gsap.context(() => {
       gsap.from('.about-title', {
-        scrollTrigger: { trigger: '.about-title', start: 'top 88%' },
-        clipPath: 'inset(0 0 100% 0)',
-        y: 28,
+        scrollTrigger: { trigger: '.about-title', scroller, start: 'top 92%', once: true },
+        y: 22,
         opacity: 0,
-        duration: 1.0,
-        ease: 'power4.out',
+        duration: 0.85,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
       });
 
       gsap.from('.about-bio', {
-        scrollTrigger: { trigger: '.about-bio', start: 'top 88%' },
-        y: 32,
+        scrollTrigger: { trigger: '.about-bio', scroller, start: 'top 92%', once: true },
+        y: 26,
         opacity: 0,
-        duration: 0.9,
-        ease: 'power4.out',
+        duration: 0.85,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
       });
 
       gsap.from('.about-unified-card', {
-        scrollTrigger: { trigger: '.about-unified-card', start: 'top 88%' },
-        y: 36,
+        scrollTrigger: { trigger: '.about-unified-card', scroller, start: 'top 92%', once: true },
+        y: 30,
         opacity: 0,
-        duration: 0.95,
+        duration: 0.9,
         delay: 0.08,
-        ease: 'power4.out',
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
       });
     }, aboutSection);
 

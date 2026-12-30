@@ -1,8 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { get } from 'svelte/store';
   import { gsap } from '../utils/gsapSetup';
   import { scrollToSection } from '../utils/gsapAnimations';
   import { getPathForSection, getSectionFromPath, syncUrlForSection } from '../utils/sectionRoutes';
+  import { activeAct, getStageElement } from '../stores/actStore';
   import { currentLang, setLanguage, type Language } from '../stores/langStore';
   import { getPortfolioData } from '../data/portfolioData';
 
@@ -38,27 +40,33 @@
     const sectionKeys = ['beranda', 'tentang', 'pengalaman', 'keterampilan', 'proyek', 'kontak'];
     let rafPending = false;
 
-    const updateActiveSection = (syncUrl = true) => {
+    const updateFromActiveStage = (syncUrl = true) => {
+      const act = get(activeAct);
+      const stage = getStageElement(act);
+      isScrolled = act > 1 || (stage ? stage.scrollTop > 30 : false);
+
       if (isNavClicking) return;
 
-      const probeY = window.innerHeight * 0.38;
-      let current = sectionKeys[0];
-
-      for (const key of sectionKeys) {
-        const el = document.getElementById(key);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= probeY && rect.bottom > probeY) {
-          current = key;
-          break;
+      let current = 'beranda';
+      if (act === 1) current = 'beranda';
+      else if (act === 3) current = 'proyek';
+      else if (act === 4) current = 'kontak';
+      else if (act === 2) {
+        const probeY = window.innerHeight * 0.38;
+        current = 'tentang';
+        for (const key of ['tentang', 'pengalaman', 'keterampilan']) {
+          const el = document.getElementById(key);
+          if (!el) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= probeY && rect.bottom > probeY) {
+            current = key;
+            break;
+          }
+          if (rect.top <= probeY) current = key;
         }
-        if (rect.top <= probeY) {
-          current = key;
+        if (stage && stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 16) {
+          current = 'keterampilan';
         }
-      }
-
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 16) {
-        current = 'kontak';
       }
 
       if (activeSection !== current) {
@@ -67,13 +75,12 @@
       }
     };
 
-    const handleScroll = () => {
-      isScrolled = window.scrollY > 40;
+    const handleStageScroll = () => {
       if (!rafPending) {
         rafPending = true;
         requestAnimationFrame(() => {
           rafPending = false;
-          updateActiveSection(true);
+          updateFromActiveStage(true);
         });
       }
     };
@@ -91,11 +98,19 @@
       handleNavClick(targetSection, false);
     };
 
-    const handleResize = () => updateActiveSection(false);
+    const handleResize = () => updateFromActiveStage(false);
 
-    isScrolled = window.scrollY > 40;
-    updateActiveSection(false);
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    // Attach passive scroll listeners to all 4 isolated Act stages
+    const stages = [1, 2, 3, 4]
+      .map((n) => getStageElement(n))
+      .filter((el): el is HTMLElement => el !== null);
+    stages.forEach((s) => s.addEventListener('scroll', handleStageScroll, { passive: true }));
+
+    const unsubAct = activeAct.subscribe(() => {
+      requestAnimationFrame(() => updateFromActiveStage(false));
+    });
+
+    updateFromActiveStage(false);
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('dissolve:section', handleDissolveSection);
     window.addEventListener('popstate', handlePopState);
@@ -123,7 +138,8 @@
 
     return () => {
       clearTimeout(clickTimeout);
-      window.removeEventListener('scroll', handleScroll);
+      unsubAct();
+      stages.forEach((s) => s.removeEventListener('scroll', handleStageScroll));
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('dissolve:section', handleDissolveSection);
       window.removeEventListener('popstate', handlePopState);

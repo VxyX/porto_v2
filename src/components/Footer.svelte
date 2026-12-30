@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { gsap } from '../utils/gsapSetup';
   import { currentLang } from '../stores/langStore';
   import { getPortfolioData } from '../data/portfolioData';
   import SocialIcon from './SocialIcon.svelte';
@@ -10,23 +8,6 @@
   $: activeData = getPortfolioData($currentLang);
   $: personalInfo = activeData.personalInfo;
   $: socialLinks = activeData.socialLinks;
-
-  onMount(() => {
-    const ctx = gsap.context(() => {
-      gsap.from('.footer-brand', {
-        scrollTrigger: { trigger: '.footer-brand', start: 'top 95%' },
-        y: 20, opacity: 0, duration: 0.85, ease: 'power4.out',
-      });
-
-      gsap.from('.footer-social-icon', {
-        scrollTrigger: { trigger: '.footer-brand', start: 'top 95%' },
-        y: 14, opacity: 0, duration: 0.55, stagger: 0.06,
-        ease: 'power3.out', delay: 0.15,
-      });
-    }, footerEl);
-
-    return () => ctx.revert();
-  });
 </script>
 
 <footer

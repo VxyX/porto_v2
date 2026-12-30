@@ -33,35 +33,27 @@
   };
 
   onMount(() => {
+    const scroller = skillsSection.closest('.act-stage') ?? window;
     const ctx = gsap.context(() => {
       gsap.from('.skills-header', {
-        scrollTrigger: { trigger: '.skills-header', start: 'top 88%', once: true },
-        y: 26,
+        scrollTrigger: { trigger: '.skills-header', scroller, start: 'top 90%', once: true },
+        y: 24,
         opacity: 0,
-        duration: 0.85,
+        duration: 0.8,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
       });
 
       gsap.utils.toArray<HTMLElement>('.skills-bento-card').forEach((card, i) => {
-        const rect = card.getBoundingClientRect();
-        if (rect.top >= window.innerHeight) {
-          gsap.set(card, { opacity: 0, y: 30 });
-          ScrollTrigger.create({
-            trigger: card,
-            start: 'top 90%',
-            once: true,
-            onEnter: () =>
-              gsap.to(card, {
-                opacity: 1,
-                y: 0,
-                duration: 0.75,
-                delay: i * 0.08,
-                ease: 'power3.out',
-                clearProps: 'transform,opacity',
-              }),
-          });
-        }
+        gsap.from(card, {
+          scrollTrigger: { trigger: card, scroller, start: 'top 92%', once: true },
+          opacity: 0,
+          y: 28,
+          duration: 0.75,
+          delay: i * 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
       });
 
       gsap.utils.toArray<HTMLElement>('.skills-bar-fill').forEach((bar) => {
@@ -71,9 +63,9 @@
           { width: '0%' },
           {
             width: targetW,
-            duration: 1.1,
+            duration: 1.0,
             ease: 'power3.out',
-            scrollTrigger: { trigger: bar, start: 'top 94%', once: true },
+            scrollTrigger: { trigger: bar, scroller, start: 'top 96%', once: true },
           }
         );
       });

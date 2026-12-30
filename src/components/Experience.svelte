@@ -11,31 +11,34 @@
   $: experiences = activeData.experiences;
 
   onMount(() => {
+    const scroller = expSection.closest('.act-stage') ?? window;
     const ctx = gsap.context(() => {
       gsap.from('.exp-title', {
-        scrollTrigger: { trigger: '.exp-title', start: 'top 88%' },
-        clipPath: 'inset(0 0 100% 0)',
-        y: 28,
+        scrollTrigger: { trigger: '.exp-title', scroller, start: 'top 90%', once: true },
+        y: 24,
         opacity: 0,
-        duration: 0.95,
-        ease: 'power4.out',
+        duration: 0.85,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
       });
 
       gsap.from('.exp-subtitle', {
-        scrollTrigger: { trigger: '.exp-subtitle', start: 'top 90%' },
-        y: 22,
+        scrollTrigger: { trigger: '.exp-subtitle', scroller, start: 'top 92%', once: true },
+        y: 20,
         opacity: 0,
-        duration: 0.8,
+        duration: 0.75,
         ease: 'power3.out',
+        clearProps: 'transform,opacity',
       });
 
       gsap.utils.toArray<HTMLElement>('.exp-card').forEach((card) => {
         gsap.from(card, {
-          scrollTrigger: { trigger: card, start: 'top 90%' },
-          y: 36,
+          scrollTrigger: { trigger: card, scroller, start: 'top 92%', once: true },
+          y: 32,
           opacity: 0,
-          duration: 0.85,
-          ease: 'power4.out',
+          duration: 0.8,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
         });
       });
     }, expSection);

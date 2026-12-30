@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { gsap, ScrollTrigger } from "../utils/gsapSetup";
+  import { gsap } from "../utils/gsapSetup";
   import { scrollToSection } from "../utils/gsapAnimations";
   import { currentLang } from "../stores/langStore";
   import { getPortfolioData } from "../data/portfolioData";
@@ -77,28 +77,6 @@
         yoyo: true,
         repeat: -1,
         ease: "sine.inOut",
-      });
-
-      // ── Parallax orbs on scroll ────────────────────────────────
-      gsap.to(".hero-orb-purple", {
-        scrollTrigger: {
-          trigger: heroSection,
-          start: "top top",
-          end: "bottom top",
-          scrub: 1.5,
-        },
-        y: -120,
-        x: -30,
-      });
-      gsap.to(".hero-orb-pink", {
-        scrollTrigger: {
-          trigger: heroSection,
-          start: "top top",
-          end: "bottom top",
-          scrub: 2,
-        },
-        y: -80,
-        x: 40,
       });
     }, heroSection); // ← scope to this component's DOM
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { gsap } from '../utils/gsapSetup';
+  import { activeAct } from '../stores/actStore';
   import { currentLang } from '../stores/langStore';
   import { getPortfolioData } from '../data/portfolioData';
 
@@ -9,6 +10,10 @@
 
   let activeIndex = 0;
   let lightboxOpen = false;
+
+  $: if (typeof document !== 'undefined') {
+    document.body.dataset.modalOpen = lightboxOpen ? 'true' : '';
+  }
 
   $: activeData = getPortfolioData($currentLang);
   $: projectsText = activeData.projectsSection;
@@ -62,10 +67,7 @@
       if (e.key === 'Escape') lightboxOpen = false;
       return;
     }
-    if (!projectsSection) return;
-    const rect = projectsSection.getBoundingClientRect();
-    const inView = rect.top < window.innerHeight * 0.6 && rect.bottom > window.innerHeight * 0.4;
-    if (!inView) return;
+    if ($activeAct !== 3) return;
 
     if (e.key === 'ArrowRight') selectProject(activeIndex + 1);
     else if (e.key === 'ArrowLeft') selectProject(activeIndex - 1);
@@ -74,40 +76,11 @@
   onMount(() => {
     window.addEventListener('keydown', handleKeydown);
 
-    const ctx = gsap.context(() => {
-      gsap.from('.projects-header', {
-        scrollTrigger: { trigger: '.projects-header', start: 'top 90%', once: true },
-        y: 22,
-        opacity: 0,
-        duration: 0.75,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      });
-
-      gsap.from('.projects-stage', {
-        scrollTrigger: { trigger: '.projects-stage', start: 'top 90%', once: true },
-        y: 26,
-        opacity: 0,
-        duration: 0.8,
-        delay: 0.06,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      });
-
-      gsap.from('.projects-dock', {
-        scrollTrigger: { trigger: '.projects-dock', start: 'top 96%', once: true },
-        y: 18,
-        opacity: 0,
-        duration: 0.7,
-        delay: 0.1,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      });
-    }, projectsSection);
-
     return () => {
+      if (typeof document !== 'undefined') {
+        document.body.dataset.modalOpen = '';
+      }
       window.removeEventListener('keydown', handleKeydown);
-      ctx.revert();
     };
   });
 </script>
@@ -408,6 +381,8 @@
     aria-modal="true"
     aria-label={activeProject.title}
     on:click|self={() => (lightboxOpen = false)}
+    on:wheel|preventDefault|stopPropagation
+    on:touchmove|preventDefault|stopPropagation
     on:keydown={(e) => { if (e.key === 'Escape') lightboxOpen = false; }}
     tabindex="-1"
   >

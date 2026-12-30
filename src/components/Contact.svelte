@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { gsap, ScrollTrigger } from '../utils/gsapSetup';
   import { currentLang } from '../stores/langStore';
   import { getPortfolioData } from '../data/portfolioData';
   import SocialIcon from './SocialIcon.svelte';
@@ -28,69 +27,8 @@
   }
 
   onMount(() => {
-    const ctx = gsap.context(() => {
-      // Main section header animations
-      gsap.from('.contact-title', {
-        scrollTrigger: { trigger: '.contact-title', start: 'top 88%' },
-        clipPath: 'inset(0 0 100% 0)',
-        y: 28,
-        opacity: 0,
-        duration: 0.95,
-        ease: 'power4.out',
-      });
-
-      gsap.from('.contact-subtitle', {
-        scrollTrigger: { trigger: '.contact-subtitle', start: 'top 90%' },
-        y: 22,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-      });
-
-      // Left column: Direct Contact Section
-      gsap.from('.contact-direct-title', {
-        scrollTrigger: { trigger: '.contact-direct-title', start: 'top 90%' },
-        y: 20,
-        opacity: 0,
-        duration: 0.75,
-        ease: 'power3.out',
-      });
-
-      gsap.utils.toArray<HTMLElement>('.contact-direct-card').forEach((card, i) => {
-        gsap.from(card, {
-          scrollTrigger: { trigger: card, start: 'top 92%' },
-          y: 30,
-          opacity: 0,
-          duration: 0.8,
-          delay: i * 0.08,
-          ease: 'power4.out',
-        });
-      });
-
-      // Right column: Social Cards Grid
-      gsap.from('.contact-social-title', {
-        scrollTrigger: { trigger: '.contact-social-title', start: 'top 90%' },
-        y: 20,
-        opacity: 0,
-        duration: 0.75,
-        ease: 'power3.out',
-      });
-
-      gsap.utils.toArray<HTMLElement>('.contact-social-card').forEach((card, i) => {
-        gsap.from(card, {
-          scrollTrigger: { trigger: card, start: 'top 92%' },
-          y: 32,
-          opacity: 0,
-          duration: 0.8,
-          delay: (i % 2) * 0.08,
-          ease: 'power4.out',
-        });
-      });
-    }, contactSection);
-
     return () => {
       if (copyTimer) clearTimeout(copyTimer);
-      ctx.revert();
     };
   });
 </script>
