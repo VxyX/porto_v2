@@ -36,14 +36,13 @@
 <section
   id="kontak"
   bind:this={contactSection}
-  class="relative flex-1 flex flex-col justify-center py-24"
+  class="relative flex-1 flex flex-col justify-center pt-24 pb-8"
 >
-
   <div class="dissolve-content max-w-7xl w-full mx-auto px-6 relative z-10">
-    <div class="text-center mb-14">
-      <div class="section-eyebrow mb-2">#04 · Connect</div>
+    <div class="text-center mb-10">
+      <div class="section-eyebrow mb-1.5">#04 · Connect</div>
       <h2
-        class="contact-title text-3xl sm:text-4xl font-bold mb-4"
+        class="contact-title text-3xl sm:text-4xl font-bold mb-3"
         style="color: var(--text-primary);"
       >
         {contactText.title}

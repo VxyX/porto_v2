@@ -1,49 +1,74 @@
 <script lang="ts">
   import { currentLang } from '../stores/langStore';
   import { getPortfolioData } from '../data/portfolioData';
-  import SocialIcon from './SocialIcon.svelte';
-
-  let footerEl: HTMLElement;
+  import { scrollToSection } from '../utils/gsapAnimations';
+  import { syncUrlForSection } from '../utils/sectionRoutes';
 
   $: activeData = getPortfolioData($currentLang);
   $: personalInfo = activeData.personalInfo;
-  $: socialLinks = activeData.socialLinks;
+
+  const BACK_TO_TOP_LABELS: Record<string, string> = {
+    en: 'Back to Top',
+    id: 'Kembali ke Atas',
+    jp: 'トップへ戻る',
+  };
+
+  function handleBackToTop() {
+    syncUrlForSection('beranda', 'push');
+    scrollToSection('beranda');
+  }
 </script>
 
-<footer
-  bind:this={footerEl}
-  class="relative py-10 border-t overflow-hidden z-10"
-  style="border-color: var(--border-subtle);"
->
-  <div class="max-w-7xl mx-auto px-6 relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6">
-    <!-- Brand & Copyright -->
-    <div class="footer-brand text-center sm:text-left">
-      <div class="text-xl font-bold text-gradient-purple flex items-center justify-center sm:justify-start select-none">
-        <span class="mr-2">&lt;/&gt;</span> MFR
+<footer class="relative py-6 overflow-hidden z-10">
+  <!-- Subtle luminous gradient top hairline -->
+  <div
+    aria-hidden="true"
+    class="absolute top-0 left-0 right-0 h-px"
+    style="background: linear-gradient(90deg, transparent 0%, var(--border-accent) 50%, transparent 100%);"
+  ></div>
+
+  <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <!-- Left: Brand & Copyright -->
+    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 text-center sm:text-left">
+      <div class="font-display text-lg font-bold text-gradient-purple flex items-center justify-center sm:justify-start select-none">
+        <span class="mr-1.5">&lt;/&gt;</span> MFR
       </div>
-      <p class="text-xs mt-1.5" style="color: var(--text-muted);">
-        &copy; {new Date().getFullYear()} {personalInfo.name}. All rights reserved.
+      <span class="hidden sm:inline-block w-px h-4" style="background: var(--border-subtle);" aria-hidden="true"></span>
+      <p class="text-xs" style="color: var(--text-muted);">
+        &copy; {new Date().getFullYear()} {personalInfo.name}
       </p>
     </div>
 
-    <!-- Social Icons -->
-    <div class="flex space-x-3">
-      {#each socialLinks as social}
-        <a
-          href={social.url}
-          class="footer-social-icon w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-300"
-          style="background: var(--bg-card); color: var(--text-secondary);"
-          aria-label={social.platform}
-          target="_blank"
-          rel="noopener noreferrer"
-          on:mouseover={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--theme-purple)'; (e.currentTarget as HTMLElement).style.color = '#fff'; }}
-          on:mouseleave={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--bg-card)'; (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)'; }}
-          on:focus={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--theme-purple)'; (e.currentTarget as HTMLElement).style.color = '#fff'; }}
-          on:blur={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--bg-card)'; (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)'; }}
-        >
-          <SocialIcon icon={social.icon} size={18} />
-        </a>
-      {/each}
+    <!-- Center: Minimal Tech Colophon -->
+    <div
+      class="hidden lg:flex items-center gap-2 text-[11px] font-medium tracking-wider uppercase select-none"
+      style="color: var(--text-muted);"
+    >
+      <span>Svelte</span>
+      <span class="w-1 h-1 rounded-full" style="background: var(--theme-pink);" aria-hidden="true"></span>
+      <span>GSAP</span>
+      <span class="w-1 h-1 rounded-full" style="background: var(--theme-purple);" aria-hidden="true"></span>
+      <span>WebGL</span>
     </div>
+
+    <!-- Right: Back to Top CTA (triggers timed liquid dissolve back to Home) -->
+    <button
+      type="button"
+      on:click={handleBackToTop}
+      class="btn-plain glass-card group inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-200 hover:border-purple-400"
+      style="color: var(--text-primary);"
+    >
+      <span>{BACK_TO_TOP_LABELS[$currentLang] ?? BACK_TO_TOP_LABELS.en}</span>
+      <svg
+        class="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-y-0.5"
+        style="color: var(--theme-pink);"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+      </svg>
+    </button>
   </div>
 </footer>
